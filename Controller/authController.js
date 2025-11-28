@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { generateToken } from "../Utils/jwt.js";
+import { generateToken, verifyToken } from "../Utils/jwt.js";  // FIXED
 import cookieHandler from "../middlewares/cookieHandler.js";
 import User from "../models/userModel.js";
 import bcrypt from "bcrypt";
@@ -12,8 +12,9 @@ export const loginUser = async (req, res) => {
 
     // Find user
     const user = await User.findOne({ where: { email } });
-    if (!user)
+    if (!user) {
       return res.status(400).json({ message: "Email does not exist!" });
+    }
 
     // Check account status
     if (user.status === "inactive" || user.status === "pending") {
@@ -25,19 +26,22 @@ export const loginUser = async (req, res) => {
 
     // Check password
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch)
-      return res.status(400).json({ message: "Entered password is incorrect" });
+    if (!isMatch) {
+      return res.status(400).json({
+        message: "Entered password is incorrect",
+      });
+    }
 
-    // Generate JWT (never include password)
+    // Generate JWT
     const token = generateToken(
       { userId: user.userId, email: user.email },
       "1h"
     );
 
-    // Set cookie
+    // Set httpOnly cookie
     cookieHandler(res, token);
 
-    // Build redirect URL (optional)
+    // Optional redirect URL
     const baseUrl = process.env.ADMIN_BASE_URL?.replace(/\/+$/, "") || "";
     const redirectUrl = `${baseUrl}/signin/${token}`;
 
@@ -61,21 +65,20 @@ export const loginUser = async (req, res) => {
 };
 
 export const logoutUser = (req, res) => {
-    try {
-      res.clearCookie("auth", {
-        httpOnly: true,
-        sameSite: "strict",
-        secure: false, // set true only in HTTPS
-      });
-  
-      return res.status(200).json({
-        message: "Logged out successfully",
-      });
-    } catch (err) {
-      return res.status(500).json({
-        message: "Logout failed",
-        error: err.message,
-      });
-    }
-  };
-  
+  try {
+    res.clearCookie("auth", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: false, // set true only on HTTPS
+    });
+
+    return res.status(200).json({
+      message: "Logged out successfully",
+    });
+  } catch (err) {
+    return res.status(500).json({
+      message: "Logout failed",
+      error: err.message,
+    });
+  }
+};
