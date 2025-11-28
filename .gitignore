@@ -1,0 +1,67 @@
+
+# ----------------------------------------
+# Node.js
+# ----------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Dist / Build folders
+dist/
+build/
+
+# Cache
+.cache/
+.temp/
+.tmp/
+.vscode/
+
+# ----------------------------------------
+# Env files (DO NOT COMMIT)
+# ----------------------------------------
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+# ----------------------------------------
+# OS / Editor Files
+# ----------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+
+# ----------------------------------------
+# Sequelize / Database
+# ----------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+
+# Optional: ignore MySQL dumps
+*.sql
+dump.sql
+
+# ----------------------------------------
+# Coverage / Testing
+# ----------------------------------------
+coverage/
+.nyc_output/
+
+# ----------------------------------------
+# IDE / Editor settings
+# ----------------------------------------
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw*
